@@ -1,0 +1,42 @@
+import { getShopBySlug } from "@/lib/shops";
+import { getAllProducts } from "@/lib/products";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+
+export default async function StorePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const shop = await getShopBySlug(slug);
+
+  if (!shop) {
+    notFound();
+  }
+
+  const products = await getAllProducts(shop.id);
+
+  return (
+    <main className="p-8">
+      <h1 className="text-3xl font-bold mb-6">{shop.name}</h1>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {products.map((product) => (
+          <Link
+            key={product.id}
+            href={`/store/${slug}/products/${product.id}`}
+            className="border rounded-lg p-4 hover:shadow-md transition-shadow"
+          >
+            <h2 className="text-lg font-semibold">{product.name}</h2>
+            <p className="text-sm text-gray-500">{product.brand}</p>
+            <p className="mt-2">{product.description}</p>
+            <p className="mt-2 font-bold">
+              R{(product.basePrice / 100).toFixed(2)}
+            </p>
+          </Link>
+        ))}
+      </div>
+    </main>
+  );
+}

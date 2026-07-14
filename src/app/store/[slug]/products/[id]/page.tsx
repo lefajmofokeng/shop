@@ -1,0 +1,40 @@
+import { getShopBySlug } from "@/lib/shops";
+import { getProductById } from "@/lib/products";
+import { notFound } from "next/navigation";
+import AddToCartButton from "@/components/AddToCartButton";
+
+export default async function StoreProductPage({
+  params,
+}: {
+  params: Promise<{ slug: string; id: string }>;
+}) {
+  const { slug, id } = await params;
+  const shop = await getShopBySlug(slug);
+
+  if (!shop) {
+    notFound();
+  }
+
+  const product = await getProductById(shop.id, id);
+
+  if (!product) {
+    notFound();
+  }
+
+  return (
+    <main className="p-8 max-w-3xl mx-auto">
+      <p className="text-sm text-gray-500 mb-2">{shop.name}</p>
+      <h1 className="text-3xl font-bold">{product.name}</h1>
+      <p className="text-gray-500">{product.brand}</p>
+      <p className="mt-4">{product.description}</p>
+      <p className="mt-4 text-2xl font-bold">
+        R{(product.basePrice / 100).toFixed(2)}
+      </p>
+      <p className="mt-2 text-sm">
+        {product.inStock ? "In stock" : "Out of stock"}
+      </p>
+
+      <AddToCartButton product={product} />
+    </main>
+  );
+}
