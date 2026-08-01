@@ -2,10 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { adminDb } from "@/lib/firebaseAdmin";
 
-function generateSignature(data: Record<string, string>, passphrase: string): string {
+function generateITNSignature(data: Record<string, string>, passphrase: string): string {
   const queryString = Object.entries(data)
-    .filter(([, value]) => value !== "" && value !== undefined && value !== null)
-    .map(([key, value]) => `${key}=${encodeURIComponent(value.toString().trim()).replace(/%20/g, "+")}`)
+    .map(([key, value]) => `${key}=${encodeURIComponent(value).replace(/%20/g, "+")}`)
     .join("&");
 
   const fullString = passphrase
@@ -31,7 +30,7 @@ export async function POST(req: NextRequest) {
     console.log("ITN received:", data);
 
     const { signature, ...fields } = data;
-    const expectedSignature = generateSignature(fields, process.env.PAYFAST_PASSPHRASE!);
+    const expectedSignature = generateITNSignature(fields, process.env.PAYFAST_PASSPHRASE!);
 
     if (signature !== expectedSignature) {
       console.error("ITN signature mismatch");
