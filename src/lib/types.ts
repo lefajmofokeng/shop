@@ -4,7 +4,9 @@ export interface Shop {
   name: string;
   slug: string;
   createdAt: number;
-  subscriptionStatus: "active" | "trialing" | "past_due" | "cancelled";
+  subscriptionStatus: "trialing" | "active" | "past_due" | "cancelled";
+  trialEndsAt: number;
+  payfastToken?: string; // PayFast's subscription/token reference, once subscribed
 }
 
 export interface Product {

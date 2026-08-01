@@ -1,4 +1,4 @@
-import { getShopBySlug } from "@/lib/shops";
+import { getShopBySlug, isShopActive } from "@/lib/shops";
 import { getAllProducts } from "@/lib/products";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -13,6 +13,17 @@ export default async function StorePage({
 
   if (!shop) {
     notFound();
+  }
+
+  if (!isShopActive(shop)) {
+    return (
+      <main className="p-8 max-w-lg mx-auto text-center">
+        <h1 className="text-2xl font-bold mb-2">Store unavailable</h1>
+        <p className="text-gray-600">
+          This store is temporarily offline. Please check back later.
+        </p>
+      </main>
+    );
   }
 
   const products = await getAllProducts(shop.id);

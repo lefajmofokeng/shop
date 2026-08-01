@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { getShopByOwnerId } from "@/lib/shops";
 import { getAllProducts, addProduct } from "@/lib/products";
 import { Shop, Product } from "@/lib/types";
+import Link from "next/link";
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
@@ -95,6 +96,9 @@ export default function DashboardPage() {
   return (
     <main className="p-8 max-w-3xl mx-auto">
       <h1 className="text-3xl font-bold mb-1">{shop.name} — Dashboard</h1>
+      <Link href="/dashboard/billing" className="text-sm underline">
+        Manage billing
+      </Link>
       <p className="text-sm text-gray-500 mb-8">
         Manage your products below.
       </p>
