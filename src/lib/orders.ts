@@ -1,4 +1,4 @@
-import { collection, addDoc, doc, updateDoc, getDoc } from "firebase/firestore";
+import { collection, addDoc, doc, updateDoc, getDoc, getDocs } from "firebase/firestore";
 import { db } from "./firebase";
 import { Order, OrderItem } from "./types";
 
@@ -58,4 +58,31 @@ export async function markOrderPaid(
     status: "paid",
     paymentRef,
   });
+}
+
+export async function getOrdersByShop(shopId: string): Promise<Order[]> {
+  const snapshot = await getDocs(collection(db, "shops", shopId, "orders"));
+  return snapshot.docs
+    .map((docSnap) => {
+      const data = docSnap.data();
+      return {
+        id: docSnap.id,
+        shopId: data.shopId,
+        userId: data.userId,
+        items: data.items,
+        totalAmount: data.totalAmount,
+        status: data.status,
+        createdAt: data.createdAt,
+        paymentRef: data.paymentRef,
+      };
+    })
+    .sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function markOrderFulfilled(
+  shopId: string,
+  orderId: string
+): Promise<void> {
+  const docRef = doc(db, "shops", shopId, "orders", orderId);
+  await updateDoc(docRef, { status: "fulfilled" });
 }

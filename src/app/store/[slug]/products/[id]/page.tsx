@@ -25,6 +25,14 @@ export default async function StoreProductPage({
   return (
     <main className="p-8 max-w-3xl mx-auto">
       <p className="text-sm text-gray-500 mb-2">{shop.name}</p>
+      {product.images.length > 0 && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={product.images[0]}
+            alt={product.name}
+            className="w-full max-w-sm rounded-lg border mb-4"
+          />
+        )}
       <h1 className="text-3xl font-bold">{product.name}</h1>
       <p className="text-gray-500">{product.brand}</p>
       <p className="mt-4">{product.description}</p>

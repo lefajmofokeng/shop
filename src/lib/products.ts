@@ -1,6 +1,8 @@
-import { addDoc, collection, getDocs, doc, getDoc } from "firebase/firestore";
+import { addDoc, collection, getDocs, doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "./firebase";
 import { Product } from "./types";
+import { storage } from "./firebase";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 
 export async function getAllProducts(shopId: string): Promise<Product[]> {
@@ -71,4 +73,40 @@ export async function addProduct(
     createdAt: Date.now(),
   });
   return docRef.id;
+}
+
+export async function updateProduct(
+  shopId: string,
+  productId: string,
+  updates: Partial<{
+    name: string;
+    brand: string;
+    category: "phone" | "accessory";
+    description: string;
+    basePrice: number;
+    inStock: boolean;
+    images: string[];
+  }>
+): Promise<void> {
+  const docRef = doc(db, "shops", shopId, "products", productId);
+  await updateDoc(docRef, updates);
+}
+
+export async function deleteProduct(
+  shopId: string,
+  productId: string
+): Promise<void> {
+  const docRef = doc(db, "shops", shopId, "products", productId);
+  await deleteDoc(docRef);
+}
+
+export async function uploadProductImage(
+  shopId: string,
+  productId: string,
+  file: File
+): Promise<string> {
+  const fileRef = ref(storage, `shops/${shopId}/products/${productId}/${file.name}`);
+  await uploadBytes(fileRef, file);
+  const url = await getDownloadURL(fileRef);
+  return url;
 }

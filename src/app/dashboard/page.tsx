@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useAuth } from "@/lib/AuthContext";
 import { getShopByOwnerId } from "@/lib/shops";
-import { getAllProducts, addProduct } from "@/lib/products";
+import { getAllProducts, addProduct, updateProduct, deleteProduct, uploadProductImage } from "@/lib/products";
 import { Shop, Product } from "@/lib/types";
-import Link from "next/link";
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth();
@@ -24,6 +24,16 @@ export default function DashboardPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editBrand, setEditBrand] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editPrice, setEditPrice] = useState("");
+  const [editInStock, setEditInStock] = useState(true);
+  const [editSaving, setEditSaving] = useState(false);
+
+  const [uploadingImage, setUploadingImage] = useState(false);
+  
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login");
@@ -81,6 +91,82 @@ export default function DashboardPage() {
     }
   }
 
+  function startEditing(product: Product) {
+    setEditingId(product.id);
+    setEditName(product.name);
+    setEditBrand(product.brand);
+    setEditDescription(product.description);
+    setEditPrice((product.basePrice / 100).toFixed(2));
+    setEditInStock(product.inStock);
+  }
+
+  function cancelEditing() {
+    setEditingId(null);
+  }
+
+  async function handleSaveEdit(productId: string) {
+    if (!shop) return;
+
+    const priceInCents = Math.round(parseFloat(editPrice) * 100);
+    if (isNaN(priceInCents) || priceInCents <= 0) {
+      alert("Please enter a valid price.");
+      return;
+    }
+
+    setEditSaving(true);
+    try {
+      await updateProduct(shop.id, productId, {
+        name: editName,
+        brand: editBrand,
+        description: editDescription,
+        basePrice: priceInCents,
+        inStock: editInStock,
+      });
+
+      const updated = await getAllProducts(shop.id);
+      setProducts(updated);
+      setEditingId(null);
+    } catch {
+      alert("Failed to save changes. Please try again.");
+    } finally {
+      setEditSaving(false);
+    }
+  }
+
+
+  async function handleImageUpload(productId: string, file: File) {
+    if (!shop) return;
+    setUploadingImage(true);
+    try {
+      const url = await uploadProductImage(shop.id, productId, file);
+      const product = products.find((p) => p.id === productId);
+      const newImages = product ? [...product.images, url] : [url];
+
+      await updateProduct(shop.id, productId, { images: newImages });
+
+      const updated = await getAllProducts(shop.id);
+      setProducts(updated);
+    } catch {
+      alert("Failed to upload image. Please try again.");
+    } finally {
+      setUploadingImage(false);
+    }
+  }
+
+
+  async function handleDelete(productId: string) {
+    if (!shop) return;
+    const confirmed = confirm("Delete this product? This cannot be undone.");
+    if (!confirmed) return;
+
+    try {
+      await deleteProduct(shop.id, productId);
+      setProducts((prev) => prev.filter((p) => p.id !== productId));
+    } catch {
+      alert("Failed to delete product. Please try again.");
+    }
+  }
+
   if (authLoading || loadingShop) {
     return <main className="p-8">Loading...</main>;
   }
@@ -99,7 +185,11 @@ export default function DashboardPage() {
       <Link href="/dashboard/billing" className="text-sm underline">
         Manage billing
       </Link>
-      <p className="text-sm text-gray-500 mb-8">
+      {" · "}
+      <Link href="/dashboard/orders" className="text-sm underline">
+        View orders
+      </Link>
+      <p className="text-sm text-gray-500 mb-8 mt-2">
         Manage your products below.
       </p>
 
@@ -165,12 +255,110 @@ export default function DashboardPage() {
         </h2>
         <div className="flex flex-col gap-3">
           {products.map((p) => (
-            <div key={p.id} className="border rounded p-4 flex justify-between items-center">
-              <div>
-                <p className="font-semibold">{p.name}</p>
-                <p className="text-sm text-gray-500">{p.brand} — {p.category}</p>
-              </div>
-              <p className="font-bold">R{(p.basePrice / 100).toFixed(2)}</p>
+            <div key={p.id} className="border rounded p-4">
+              {editingId === p.id ? (
+                <div className="flex flex-col gap-3">
+                  <input
+                    type="text"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="border rounded px-3 py-2"
+                    placeholder="Name"
+                  />
+                  <input
+                    type="text"
+                    value={editBrand}
+                    onChange={(e) => setEditBrand(e.target.value)}
+                    className="border rounded px-3 py-2"
+                    placeholder="Brand"
+                  />
+                  <textarea
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                    className="border rounded px-3 py-2"
+                    placeholder="Description"
+                  />
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={editPrice}
+                    onChange={(e) => setEditPrice(e.target.value)}
+                    className="border rounded px-3 py-2"
+                    placeholder="Price"
+                  />
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={editInStock}
+                      onChange={(e) => setEditInStock(e.target.checked)}
+                    />
+                    In stock
+                  </label>
+
+                  <div>
+                    <label className="text-sm block mb-1">Upload image</label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleImageUpload(p.id, file);
+                      }}
+                      disabled={uploadingImage}
+                    />
+                    {uploadingImage && <p className="text-sm text-gray-500 mt-1">Uploading...</p>}
+
+                    {p.images.length > 0 && (
+                      <div className="flex gap-2 mt-2">
+                        {p.images.map((img, i) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img key={i} src={img} alt="" className="w-16 h-16 object-cover rounded border" />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleSaveEdit(p.id)}
+                      disabled={editSaving}
+                      className="bg-black text-white rounded px-3 py-2 disabled:opacity-50"
+                    >
+                      {editSaving ? "Saving..." : "Save"}
+                    </button>
+                    <button
+                      onClick={cancelEditing}
+                      className="border rounded px-3 py-2"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex justify-between items-center">
+                  <div>
+                    <p className="font-semibold">{p.name}</p>
+                    <p className="text-sm text-gray-500">
+                      {p.brand} — {p.category} — {p.inStock ? "In stock" : "Out of stock"}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <p className="font-bold">R{(p.basePrice / 100).toFixed(2)}</p>
+                    <button
+                      onClick={() => startEditing(p)}
+                      className="text-sm underline"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(p.id)}
+                      className="text-sm underline text-red-600"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>

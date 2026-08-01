@@ -39,6 +39,14 @@ export default async function StorePage({
             href={`/store/${slug}/products/${product.id}`}
             className="border rounded-lg p-4 hover:shadow-md transition-shadow"
           >
+            {product.images.length > 0 && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={product.images[0]}
+                  alt={product.name}
+                  className="w-full h-40 object-cover rounded mb-2"
+                />
+              )}
             <h2 className="text-lg font-semibold">{product.name}</h2>
             <p className="text-sm text-gray-500">{product.brand}</p>
             <p className="mt-2">{product.description}</p>
