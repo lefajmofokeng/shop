@@ -1,11 +1,7 @@
-import {
-  collection,
-  getDocs,
-  doc,
-  getDoc,
-} from "firebase/firestore";
+import { addDoc, collection, getDocs, doc, getDoc } from "firebase/firestore";
 import { db } from "./firebase";
 import { Product } from "./types";
+
 
 export async function getAllProducts(shopId: string): Promise<Product[]> {
   const snapshot = await getDocs(
@@ -55,4 +51,24 @@ export async function getProductById(
     inStock: data.inStock,
     createdAt: data.createdAt,
   };
+}
+
+export async function addProduct(
+  shopId: string,
+  product: {
+    name: string;
+    brand: string;
+    category: "phone" | "accessory";
+    description: string;
+    basePrice: number;
+    inStock: boolean;
+  }
+): Promise<string> {
+  const docRef = await addDoc(collection(db, "shops", shopId, "products"), {
+    ...product,
+    images: [],
+    specs: {},
+    createdAt: Date.now(),
+  });
+  return docRef.id;
 }

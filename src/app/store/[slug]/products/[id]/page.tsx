@@ -2,6 +2,7 @@ import { getShopBySlug } from "@/lib/shops";
 import { getProductById } from "@/lib/products";
 import { notFound } from "next/navigation";
 import AddToCartButton from "@/components/AddToCartButton";
+import FavouriteButton from "@/components/FavouriteButton";
 
 export default async function StoreProductPage({
   params,
@@ -34,7 +35,10 @@ export default async function StoreProductPage({
         {product.inStock ? "In stock" : "Out of stock"}
       </p>
 
-      <AddToCartButton product={product} />
+      <div className="flex items-center">
+        <AddToCartButton product={product} />
+        <FavouriteButton productId={product.id} shopId={shop.id} />
+      </div>
     </main>
   );
 }

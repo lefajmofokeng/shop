@@ -48,15 +48,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   function addToCart(product: Product, quantity: number = 1) {
     setItems((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
+      // If cart has items from a different shop, clear it first
+      const hasDifferentShop = prev.length > 0 && prev[0].product.shopId !== product.shopId;
+      const base = hasDifferentShop ? [] : prev;
+
+      const existing = base.find((item) => item.product.id === product.id);
       if (existing) {
-        return prev.map((item) =>
+        return base.map((item) =>
           item.product.id === product.id
             ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       }
-      return [...prev, { product, quantity }];
+      return [...base, { product, quantity }];
     });
   }
 

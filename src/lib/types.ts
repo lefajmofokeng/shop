@@ -28,3 +28,27 @@ export interface ProductVariant {
   price: number;
   stockCount: number;
 }
+
+export interface WishlistItem {
+  productId: string;
+  shopId: string;
+  addedAt: number;
+}
+
+export interface OrderItem {
+  productId: string;
+  name: string;
+  price: number; // cents, price at time of purchase
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  shopId: string;
+  userId: string;
+  items: OrderItem[];
+  totalAmount: number; // cents
+  status: "pending" | "paid" | "fulfilled";
+  createdAt: number;
+  paymentRef?: string; // PayFast's payment ID, once paid
+}

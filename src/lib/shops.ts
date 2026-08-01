@@ -69,3 +69,28 @@ export async function createShop(
   });
   return docRef.id;
 }
+
+export async function getShopByOwnerId(ownerId: string): Promise<Shop | null> {
+  const q = query(
+    collection(db, "shops"),
+    where("ownerId", "==", ownerId),
+    limit(1)
+  );
+  const snapshot = await getDocs(q);
+
+  if (snapshot.empty) {
+    return null;
+  }
+
+  const docSnap = snapshot.docs[0];
+  const data = docSnap.data();
+
+  return {
+    id: docSnap.id,
+    ownerId: data.ownerId,
+    name: data.name,
+    slug: data.slug,
+    createdAt: data.createdAt,
+    subscriptionStatus: data.subscriptionStatus,
+  };
+}
