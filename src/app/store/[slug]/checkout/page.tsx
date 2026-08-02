@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
 import { useCart } from "@/lib/CartContext";
-import { getShopBySlug } from "@/lib/shops";
+import { getShopBySlug, isShopActive } from "@/lib/shops";
 
 export default function CheckoutPage({
   params,
@@ -44,6 +44,12 @@ export default function CheckoutPage({
       const shop = await getShopBySlug(slug);
       if (!shop) {
         setError("Shop not found.");
+        setProcessing(false);
+        return;
+      }
+
+      if (!isShopActive(shop)) {
+        setError("This store is currently unavailable and cannot accept payments.");
         setProcessing(false);
         return;
       }

@@ -6,11 +6,12 @@ import { Product } from "./types";
 export interface CartItem {
   product: Product;
   quantity: number;
+  shopSlug: string;
 }
 
 interface CartContextType {
   items: CartItem[];
-  addToCart: (product: Product, quantity?: number) => void;
+  addToCart: (product: Product, shopSlug: string, quantity?: number) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
@@ -46,7 +47,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items, hydrated]);
 
-  function addToCart(product: Product, quantity: number = 1) {
+  function addToCart(product: Product, shopSlug: string, quantity: number = 1) {
     setItems((prev) => {
       // If cart has items from a different shop, clear it first
       const hasDifferentShop = prev.length > 0 && prev[0].product.shopId !== product.shopId;
@@ -60,7 +61,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             : item
         );
       }
-      return [...base, { product, quantity }];
+      return [...base, { product, quantity, shopSlug }];
     });
   }
 

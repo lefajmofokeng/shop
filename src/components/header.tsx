@@ -9,7 +9,7 @@ import { useCart } from "@/lib/CartContext";
 
 export default function Header() {
   const { user, loading } = useAuth();
-  const { totalItems } = useCart();
+  const { items, totalItems } = useCart(); 
   const router = useRouter();
 
   async function handleLogout() {
@@ -31,7 +31,13 @@ export default function Header() {
           <Link href="/favourites" className="hover:underline">
             Favourites
           </Link>
-          <Link href="/cart" className="hover:underline">
+          <Link href="/my-orders" className="hover:underline">
+            My Orders
+          </Link>
+          <Link
+            href={items.length > 0 ? `/store/${items[0].shopSlug}/cart` : "/"}
+            className="hover:underline"
+          >
             Cart {totalItems > 0 && `(${totalItems})`}
           </Link>
 

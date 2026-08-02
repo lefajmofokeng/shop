@@ -3,6 +3,25 @@ import { getAllProducts } from "@/lib/products";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const shop = await getShopBySlug(slug);
+
+  if (!shop) {
+    return { title: "Store not found — Cronos Shop" };
+  }
+
+  return {
+    title: `${shop.name} — Cronos Shop`,
+    description: `Shop phones and accessories from ${shop.name} on Cronos Shop.`,
+  };
+}
 export default async function StorePage({
   params,
 }: {

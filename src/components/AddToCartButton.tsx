@@ -4,12 +4,18 @@ import { useState } from "react";
 import { Product } from "@/lib/types";
 import { useCart } from "@/lib/CartContext";
 
-export default function AddToCartButton({ product }: { product: Product }) {
+export default function AddToCartButton({
+  product,
+  shopSlug,
+}: {
+  product: Product;
+  shopSlug: string;
+}) {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
 
   function handleClick() {
-    addToCart(product);
+    addToCart(product, shopSlug);
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
   }
