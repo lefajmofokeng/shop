@@ -1,12 +1,15 @@
 import { initializeApp, getApps, cert, App } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import serviceAccount from "../../serviceAccountKey.json";
 
 let adminApp: App;
 
 if (!getApps().length) {
   adminApp = initializeApp({
-    credential: cert(serviceAccount as never),
+    credential: cert({
+      projectId: process.env.FIREBASE_ADMIN_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_ADMIN_CLIENT_EMAIL,
+      privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+    }),
   });
 } else {
   adminApp = getApps()[0];
