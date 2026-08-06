@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getShopById } from "@/lib/shops";
 import { Shop } from "@/lib/types";
 
-export default function BillingSuccessPage() {
+function BillingSuccessContent() {
   const searchParams = useSearchParams();
   const shopId = searchParams.get("shopId");
 
@@ -42,5 +42,13 @@ export default function BillingSuccessPage() {
         Back to billing
       </Link>
     </main>
+  );
+}
+
+export default function BillingSuccessPage() {
+  return (
+    <Suspense fallback={<main className="p-8">Loading...</main>}>
+      <BillingSuccessContent />
+    </Suspense>
   );
 }

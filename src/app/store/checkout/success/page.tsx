@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getOrderById } from "@/lib/orders";
 import { getShopById } from "@/lib/shops";
 import { Order, Shop } from "@/lib/types";
 
-export default function CheckoutSuccessPage() {
+function CheckoutSuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
   const shopId = searchParams.get("shopId");
@@ -72,5 +72,13 @@ export default function CheckoutSuccessPage() {
         Continue shopping
       </Link>
     </main>
+  );
+}
+
+export default function CheckoutSuccessPage() {
+  return (
+    <Suspense fallback={<main className="p-8">Loading...</main>}>
+      <CheckoutSuccessContent />
+    </Suspense>
   );
 }
