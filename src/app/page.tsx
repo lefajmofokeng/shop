@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getActiveShops } from "@/lib/shops";
 
+export const dynamic = "force-dynamic";
 export default async function Home() {
   const shops = await getActiveShops();
 
