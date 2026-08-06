@@ -63,9 +63,6 @@ export default function OrdersPage() {
   return (
     <main className="p-8 max-w-3xl mx-auto">
       <h1 className="text-3xl font-bold mb-1">Orders</h1>
-      <Link href="/dashboard" className="text-sm underline">
-        Back to dashboard
-      </Link>
       <p className="text-sm text-gray-500 mb-8 mt-2">
         {orders.length} order{orders.length === 1 ? "" : "s"} total
       </p>

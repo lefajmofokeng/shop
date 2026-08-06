@@ -32,38 +32,82 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="p-8 max-w-sm mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Create an account</h1>
+    <main className="min-h-screen bg-slate-50 dark:bg-zinc-950 flex flex-col justify-center items-center px-4 py-12 antialiased selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-900">
+      <div className="w-full max-w-sm space-y-8 bg-white dark:bg-zinc-900/50 p-8 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs backdrop-blur-xl">
+        {/* Header */}
+        <div className="space-y-2">
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+            Create an account
+          </h1>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            Enter your details below to get started.
+          </p>
+        </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          className="border rounded px-3 py-2"
-        />
-        <input
-          type="password"
-          placeholder="Password (min 6 characters)"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          minLength={6}
-          className="border rounded px-3 py-2"
-        />
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label 
+              htmlFor="email" 
+              className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block"
+            >
+              Email address
+            </label>
+            <input
+              id="email"
+              type="email"
+              placeholder="name@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 focus:ring-offset-2 dark:focus:ring-offset-zinc-900 transition-all duration-150"
+            />
+          </div>
 
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+          <div className="space-y-1.5">
+            <label 
+              htmlFor="password" 
+              className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block"
+            >
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              placeholder="Min. 6 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={6}
+              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 focus:ring-offset-2 dark:focus:ring-offset-zinc-900 transition-all duration-150"
+            />
+          </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-black text-white rounded px-3 py-2 disabled:opacity-50"
-        >
-          {loading ? "Creating account..." : "Sign Up"}
-        </button>
-      </form>
+          {error && (
+            <div className="rounded-lg bg-red-50 dark:bg-red-950/40 p-3 border border-red-200/60 dark:border-red-900/50">
+              <p className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full relative inline-flex items-center justify-center rounded-lg bg-zinc-900 dark:bg-zinc-100 px-4 py-2.5 text-sm font-medium text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 focus:ring-offset-2 dark:focus:ring-offset-zinc-900 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none transition-all duration-150"
+          >
+            {loading ? (
+              <span className="inline-flex items-center gap-2">
+                <svg className="animate-spin h-4 w-4 text-current" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                </svg>
+                Creating account...
+              </span>
+            ) : (
+              "Sign Up"
+            )}
+          </button>
+        </form>
+      </div>
     </main>
   );
 }

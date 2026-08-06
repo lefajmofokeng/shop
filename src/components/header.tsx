@@ -6,10 +6,12 @@ import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/lib/AuthContext";
 import { useCart } from "@/lib/CartContext";
+import { useOwnedShop } from "@/lib/useOwnedShop";
 
 export default function Header() {
   const { user, loading } = useAuth();
-  const { items, totalItems } = useCart(); 
+  const { items, totalItems } = useCart();
+  const { shop } = useOwnedShop();
   const router = useRouter();
 
   async function handleLogout() {
@@ -45,6 +47,11 @@ export default function Header() {
             <>
               {user ? (
                 <div className="flex items-center gap-4">
+                  {shop && (
+                    <Link href="/dashboard" className="text-sm font-medium underline">
+                      {shop.name} Dashboard
+                    </Link>
+                  )}
                   <span className="text-sm text-gray-600">{user.email}</span>
                   <button onClick={handleLogout} className="hover:underline">
                     Log out

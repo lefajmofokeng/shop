@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/AuthContext";
-import { getShopByOwnerId } from "@/lib/shops";
+import { getShopByOwnerId, updateShopDetails, uploadShopLogo } from "@/lib/shops";
 import { getAllProducts, addProduct, updateProduct, deleteProduct, uploadProductImage } from "@/lib/products";
 import { Shop, Product } from "@/lib/types";
 
@@ -34,6 +34,11 @@ export default function DashboardPage() {
 
   const [uploadingImage, setUploadingImage] = useState(false);
   
+  const [businessType, setBusinessType] = useState("");
+  const [location, setLocation] = useState("");
+  const [savingDetails, setSavingDetails] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login");
@@ -48,6 +53,9 @@ export default function DashboardPage() {
       if (myShop) {
         const shopProducts = await getAllProducts(myShop.id);
         setProducts(shopProducts);
+        setBusinessType(myShop.businessType || "");
+        setDescription(myShop.description || "");
+        setLocation(myShop.location || "");
       }
       setLoadingShop(false);
     }
@@ -179,16 +187,37 @@ export default function DashboardPage() {
     );
   }
 
+  async function handleSaveDetails(e: React.FormEvent) {
+    e.preventDefault();
+    if (!shop) return;
+    setSavingDetails(true);
+    try {
+      await updateShopDetails(shop.id, { businessType, description, location });
+      setShop({ ...shop, businessType, description, location });
+    } catch {
+      alert("Failed to save store details. Please try again.");
+    } finally {
+      setSavingDetails(false);
+    }
+  }
+
+  async function handleLogoUpload(file: File) {
+    if (!shop) return;
+    setUploadingLogo(true);
+    try {
+      const url = await uploadShopLogo(shop.id, file);
+      await updateShopDetails(shop.id, { logoUrl: url });
+      setShop({ ...shop, logoUrl: url });
+    } catch {
+      alert("Failed to upload logo. Please try again.");
+    } finally {
+      setUploadingLogo(false);
+    }
+  }
+
   return (
     <main className="p-8 max-w-3xl mx-auto">
       <h1 className="text-3xl font-bold mb-1">{shop.name} — Dashboard</h1>
-      <Link href="/dashboard/billing" className="text-sm underline">
-        Manage billing
-      </Link>
-      {" · "}
-      <Link href="/dashboard/orders" className="text-sm underline">
-        View orders
-      </Link>
       <p className="text-sm text-gray-500 mb-8 mt-2">
         Manage your products below.
       </p>

@@ -6,7 +6,11 @@ export interface Shop {
   createdAt: number;
   subscriptionStatus: "trialing" | "active" | "past_due" | "cancelled";
   trialEndsAt: number;
-  payfastToken?: string; // PayFast's subscription/token reference, once subscribed
+  payfastToken?: string;
+  logoUrl?: string;
+  businessType?: string;
+  description?: string;
+  location?: string;
 }
 
 export interface Product {

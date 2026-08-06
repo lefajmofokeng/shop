@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { createShop, getShopBySlug } from "@/lib/shops";
+import { useEffect } from "react";
+import { useAuth } from "@/lib/AuthContext";
+import { getShopByOwnerId } from "@/lib/shops";
 
 function slugify(name: string): string {
   return name
@@ -21,6 +24,19 @@ export default function SignupShopPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const { user } = useAuth();
+
+    useEffect(() => {
+        async function checkExistingShop() {
+          if (!user) return;
+          const existingShop = await getShopByOwnerId(user.uid);
+          if (existingShop) {
+            router.push("/dashboard");
+          }
+        }
+        checkExistingShop();
+      }, [user, router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -67,14 +83,22 @@ export default function SignupShopPage() {
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <input
-          type="text"
-          placeholder="Store name (e.g. Jane's Phones)"
-          value={shopName}
-          onChange={(e) => setShopName(e.target.value)}
-          required
-          className="border rounded px-3 py-2"
-        />
+        <div>
+          <input
+            type="text"
+            placeholder="Store name (e.g. Jane's Phones)"
+            value={shopName}
+            onChange={(e) => setShopName(e.target.value)}
+            required
+            className="border rounded px-3 py-2 w-full"
+          />
+          {shopName && (
+            <p className="text-xs text-gray-500 mt-1">
+              Your store URL will be:{" "}
+              <span className="font-mono">/store/{slugify(shopName)}</span>
+            </p>
+          )}
+        </div>
         <input
           type="email"
           placeholder="Email"
@@ -92,6 +116,9 @@ export default function SignupShopPage() {
           minLength={6}
           className="border rounded px-3 py-2"
         />
+        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded p-2">
+          ⚠️ Your store name can be changed later, but your store URL cannot. Choose carefully.
+        </p>
 
         {error && <p className="text-red-600 text-sm">{error}</p>}
 

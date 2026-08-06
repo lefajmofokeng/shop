@@ -11,6 +11,8 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { Shop } from "./types";
+import { storage } from "./firebase";
+import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
 
 export async function getShopBySlug(slug: string): Promise<Shop | null> {
   const q = query(
@@ -27,7 +29,7 @@ export async function getShopBySlug(slug: string): Promise<Shop | null> {
   const docSnap = snapshot.docs[0];
   const data = docSnap.data();
 
- return {
+  return {
     id: docSnap.id,
     ownerId: data.ownerId,
     name: data.name,
@@ -36,6 +38,10 @@ export async function getShopBySlug(slug: string): Promise<Shop | null> {
     subscriptionStatus: data.subscriptionStatus,
     trialEndsAt: data.trialEndsAt,
     payfastToken: data.payfastToken,
+    logoUrl: data.logoUrl,
+    businessType: data.businessType,
+    description: data.description,
+    location: data.location,
   };
 }
 
@@ -57,6 +63,10 @@ export async function getShopById(shopId: string): Promise<Shop | null> {
     subscriptionStatus: data.subscriptionStatus,
     trialEndsAt: data.trialEndsAt,
     payfastToken: data.payfastToken,
+    logoUrl: data.logoUrl,
+    businessType: data.businessType,
+    description: data.description,
+    location: data.location,
   };
 }
 
@@ -102,6 +112,10 @@ export async function getShopByOwnerId(ownerId: string): Promise<Shop | null> {
     subscriptionStatus: data.subscriptionStatus,
     trialEndsAt: data.trialEndsAt,
     payfastToken: data.payfastToken,
+    logoUrl: data.logoUrl,
+    businessType: data.businessType,
+    description: data.description,
+    location: data.location,
   };
 }
 
@@ -120,15 +134,19 @@ export async function getAllShops(): Promise<Shop[]> {
   return snapshot.docs.map((docSnap) => {
     const data = docSnap.data();
     return {
-      id: docSnap.id,
-      ownerId: data.ownerId,
-      name: data.name,
-      slug: data.slug,
-      createdAt: data.createdAt,
-      subscriptionStatus: data.subscriptionStatus,
-      trialEndsAt: data.trialEndsAt,
-      payfastToken: data.payfastToken,
-    };
+    id: docSnap.id,
+    ownerId: data.ownerId,
+    name: data.name,
+    slug: data.slug,
+    createdAt: data.createdAt,
+    subscriptionStatus: data.subscriptionStatus,
+    trialEndsAt: data.trialEndsAt,
+    payfastToken: data.payfastToken,
+    logoUrl: data.logoUrl,
+    businessType: data.businessType,
+    description: data.description,
+    location: data.location,
+  };
   });
 }
 
@@ -138,4 +156,29 @@ export async function updateShopStatus(
 ): Promise<void> {
   const ref = doc(db, "shops", shopId);
   await updateDoc(ref, { subscriptionStatus: status });
+}
+
+export async function updateShopDetails(
+  shopId: string,
+  updates: Partial<{
+    name: string;
+    logoUrl: string;
+    businessType: string;
+    description: string;
+    location: string;
+  }>
+): Promise<void> {
+  const ref = doc(db, "shops", shopId);
+  await updateDoc(ref, updates);
+}
+
+export async function uploadShopLogo(shopId: string, file: File): Promise<string> {
+  const fileRef = storageRef(storage, `shops/${shopId}/logo/${file.name}`);
+  await uploadBytes(fileRef, file);
+  return await getDownloadURL(fileRef);
+}
+
+export async function getActiveShops(): Promise<Shop[]> {
+  const allShops = await getAllShops();
+  return allShops.filter((shop) => isShopActive(shop));
 }

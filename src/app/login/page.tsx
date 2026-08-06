@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-
+import { getShopByOwnerId } from "@/lib/shops";
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -19,8 +19,9 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      router.push("/");
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const ownedShop = await getShopByOwnerId(userCredential.user.uid);
+      router.push(ownedShop ? "/dashboard" : "/");
     } catch (err) {
       if (err instanceof Error) {
         setError("Invalid email or password.");
