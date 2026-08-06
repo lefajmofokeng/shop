@@ -11,6 +11,8 @@ export interface Shop {
   businessType?: string;
   description?: string;
   location?: string;
+  shopCategory: string;
+  sellerType: "individual" | "business";
 }
 
 export interface Product {
@@ -18,7 +20,7 @@ export interface Product {
   shopId: string;
   name: string;
   brand: string;
-  category: "phone" | "accessory";
+  category: "phone" | "accessory" | "electronics" | "laptop" | "furniture" | "home" | "beauty" | "other";
   description: string;
   basePrice: number;
   images: string[];

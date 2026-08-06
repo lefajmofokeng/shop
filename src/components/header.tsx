@@ -52,7 +52,17 @@ export default function Header() {
                       {shop.name} Dashboard
                     </Link>
                   )}
-                  <span className="text-sm text-gray-600">{user.email}</span>
+                  {user.photoURL ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.photoURL}
+                      alt={user.email || "Profile"}
+                      className="w-8 h-8 rounded-full"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <span className="text-sm text-gray-600">{user.email}</span>
+                  )}
                   <button onClick={handleLogout} className="hover:underline">
                     Log out
                   </button>

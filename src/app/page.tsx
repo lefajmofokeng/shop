@@ -1,6 +1,16 @@
 import Link from "next/link";
 import { getActiveShops } from "@/lib/shops";
 
+const categoryLabels: Record<string, string> = {
+  "phones-accessories": "Phones & Accessories",
+  electronics: "Electronics",
+  laptops: "Laptops & Computers",
+  furniture: "Furniture",
+  home: "Home & Garden",
+  beauty: "Beauty & Health",
+  other: "Other",
+};
+
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const shops = await getActiveShops();
@@ -45,6 +55,11 @@ export default async function Home() {
                   />
                 )}
                 <h3 className="text-lg font-semibold">{shop.name}</h3>
+                <p className="text-sm text-gray-500">
+                  {shop.shopCategory && categoryLabels[shop.shopCategory]}
+                  {shop.shopCategory && shop.sellerType && " · "}
+                  {shop.sellerType === "business" ? "Registered business" : shop.sellerType === "individual" ? "Individual seller" : ""}
+                </p>
                 {shop.businessType && (
                   <p className="text-sm text-gray-500">{shop.businessType}</p>
                 )}

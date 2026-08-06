@@ -8,6 +8,8 @@ import { createShop, getShopBySlug } from "@/lib/shops";
 import { useEffect } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { getShopByOwnerId } from "@/lib/shops";
+import { signInWithPopup } from "firebase/auth";
+import { googleProvider } from "@/lib/firebase";
 
 function slugify(name: string): string {
   return name
@@ -24,6 +26,9 @@ export default function SignupShopPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [shopCategory, setShopCategory] = useState("");
+  const [sellerType, setSellerType] = useState<"individual" | "business">("individual");
+  const [location, setLocation] = useState("");
 
   const { user } = useAuth();
 
@@ -52,6 +57,18 @@ export default function SignupShopPage() {
         return;
       }
 
+      if (!shopCategory) {
+        setError("Please select a store category.");
+        setLoading(false);
+        return;
+      }
+
+      if (!location) {
+        setError("Please enter your store's location.");
+        setLoading(false);
+        return;
+      }
+
       const existing = await getShopBySlug(slug);
       if (existing) {
         setError("A store with a similar name already exists. Please choose a different name.");
@@ -60,8 +77,14 @@ export default function SignupShopPage() {
       }
 
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const shopId = await createShop(userCredential.user.uid, shopName, slug);
-
+      const shopId = await createShop(
+        userCredential.user.uid,
+        shopName,
+        slug,
+        shopCategory,
+        sellerType,
+        location
+      );
       router.push(`/store/${slug}`);
       void shopId;
     } catch (err) {
@@ -70,6 +93,52 @@ export default function SignupShopPage() {
       } else {
         setError("Something went wrong. Please try again.");
       }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleGoogleSignup() {
+    setError("");
+
+    const slug = slugify(shopName);
+
+    if (!slug) {
+      setError("Please enter a valid store name.");
+      return;
+    }
+    if (!shopCategory) {
+      setError("Please select a store category.");
+      return;
+    }
+    if (!location) {
+      setError("Please enter your store's location.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const existing = await getShopBySlug(slug);
+      if (existing) {
+        setError("A store with a similar name already exists. Please choose a different name.");
+        setLoading(false);
+        return;
+      }
+
+      const userCredential = await signInWithPopup(auth, googleProvider);
+      const shopId = await createShop(
+        userCredential.user.uid,
+        shopName,
+        slug,
+        shopCategory,
+        sellerType,
+        location
+      );
+
+      router.push(`/store/${slug}`);
+      void shopId;
+    } catch {
+      setError("Google sign-up failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -99,6 +168,54 @@ export default function SignupShopPage() {
             </p>
           )}
         </div>
+
+        <select
+          value={shopCategory}
+          onChange={(e) => setShopCategory(e.target.value)}
+          required
+          className="border rounded px-3 py-2"
+        >
+          <option value="">Select a category</option>
+          <option value="phone">Phone</option>
+          <option value="accessory">Accessory</option>
+          <option value="electronics">Electronics</option>
+          <option value="laptop">Laptop</option>
+          <option value="furniture">Furniture</option>
+          <option value="home">Home</option>
+          <option value="beauty">Beauty</option>
+          <option value="other">Other</option>
+        </select>
+
+        <div className="flex items-center gap-4">
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="sellerType"
+              checked={sellerType === "individual"}
+              onChange={() => setSellerType("individual")}
+            />
+            Individual
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="sellerType"
+              checked={sellerType === "business"}
+              onChange={() => setSellerType("business")}
+            />
+            Business
+          </label>
+        </div>
+
+        <input
+          type="text"
+          placeholder="Store location"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          required
+          className="border rounded px-3 py-2"
+        />
+
         <input
           type="email"
           placeholder="Email"
@@ -130,6 +247,16 @@ export default function SignupShopPage() {
           {loading ? "Creating your store..." : "Create Store"}
         </button>
       </form>
+
+      <div className="my-4 text-center text-sm text-gray-400">or</div>
+
+      <button
+        onClick={handleGoogleSignup}
+        disabled={loading}
+        className="border rounded px-3 py-2 w-full disabled:opacity-50"
+      >
+        Continue with Google
+      </button>
     </main>
   );
 }

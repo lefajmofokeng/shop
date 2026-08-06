@@ -42,6 +42,8 @@ export async function getShopBySlug(slug: string): Promise<Shop | null> {
     businessType: data.businessType,
     description: data.description,
     location: data.location,
+    shopCategory: data.shopCategory,
+    sellerType: data.sellerType,
   };
 }
 
@@ -67,13 +69,18 @@ export async function getShopById(shopId: string): Promise<Shop | null> {
     businessType: data.businessType,
     description: data.description,
     location: data.location,
+    shopCategory: data.shopCategory,
+    sellerType: data.sellerType,
   };
 }
 
 export async function createShop(
   ownerId: string,
   name: string,
-  slug: string
+  slug: string,
+  shopCategory: string,
+  sellerType: "individual" | "business",
+  location: string
 ): Promise<string> {
   const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
 
@@ -84,6 +91,9 @@ export async function createShop(
     createdAt: Date.now(),
     subscriptionStatus: "trialing",
     trialEndsAt: Date.now() + FOURTEEN_DAYS_MS,
+    shopCategory,
+    sellerType,
+    location,
   });
   return docRef.id;
 }
@@ -116,6 +126,8 @@ export async function getShopByOwnerId(ownerId: string): Promise<Shop | null> {
     businessType: data.businessType,
     description: data.description,
     location: data.location,
+    shopCategory: data.shopCategory,
+    sellerType: data.sellerType,
   };
 }
 
@@ -146,6 +158,8 @@ export async function getAllShops(): Promise<Shop[]> {
     businessType: data.businessType,
     description: data.description,
     location: data.location,
+    shopCategory: data.shopCategory,
+    sellerType: data.sellerType,
   };
   });
 }

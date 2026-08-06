@@ -6,6 +6,9 @@ import Link from "next/link";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { getShopByOwnerId } from "@/lib/shops";
+import { signInWithPopup } from "firebase/auth";
+import { googleProvider } from "@/lib/firebase";
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -28,6 +31,20 @@ export default function LoginPage() {
       } else {
         setError("Something went wrong. Please try again.");
       }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    setError("");
+    setLoading(true);
+    try {
+      const userCredential = await signInWithPopup(auth, googleProvider);
+      const ownedShop = await getShopByOwnerId(userCredential.user.uid);
+      router.push(ownedShop ? "/dashboard" : "/");
+    } catch {
+      setError("Google sign-in failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -66,10 +83,26 @@ export default function LoginPage() {
         </button>
       </form>
 
+      <div className="my-4 text-center text-sm text-gray-400">or</div>
+
+      <button
+        onClick={handleGoogleSignIn}
+        disabled={loading}
+        className="border rounded px-3 py-2 w-full disabled:opacity-50"
+      >
+        Continue with Google
+      </button>
+
       <p className="mt-4 text-sm text-gray-600">
         Don&apos;t have an account?{" "}
         <Link href="/signup" className="underline">
           Sign up
+        </Link>
+      </p>
+
+      <p className="mt-2 text-sm">
+        <Link href="/reset-password" className="underline text-gray-600">
+          Forgot your password?
         </Link>
       </p>
     </main>

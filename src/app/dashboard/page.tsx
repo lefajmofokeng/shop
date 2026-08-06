@@ -18,7 +18,7 @@ export default function DashboardPage() {
 
   const [name, setName] = useState("");
   const [brand, setBrand] = useState("");
-  const [category, setCategory] = useState<"phone" | "accessory">("phone");
+  const [category, setCategory] = useState<"phone" | "accessory" | "electronics" | "laptop" | "furniture" | "home" | "beauty" | "other">("phone");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -243,11 +243,29 @@ export default function DashboardPage() {
           />
           <select
             value={category}
-            onChange={(e) => setCategory(e.target.value as "phone" | "accessory")}
+            onChange={(e) =>
+              setCategory(
+                e.target.value as
+                  | "phone"
+                  | "accessory"
+                  | "electronics"
+                  | "laptop"
+                  | "furniture"
+                  | "home"
+                  | "beauty"
+                  | "other"
+              )
+            }
             className="border rounded px-3 py-2"
           >
             <option value="phone">Phone</option>
             <option value="accessory">Accessory</option>
+            <option value="electronics">Electronics</option>
+            <option value="laptop">Laptop / Computer</option>
+            <option value="furniture">Furniture</option>
+            <option value="home">Home & Garden</option>
+            <option value="beauty">Beauty & Health</option>
+            <option value="other">Other</option>
           </select>
           <textarea
             placeholder="Description"

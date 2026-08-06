@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { signInWithPopup } from "firebase/auth";
+import { googleProvider } from "@/lib/firebase";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -26,6 +28,19 @@ export default function SignupPage() {
       } else {
         setError("Something went wrong. Please try again.");
       }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    setError("");
+    setLoading(true);
+    try {
+      await signInWithPopup(auth, googleProvider);
+      router.push("/");
+    } catch {
+      setError("Google sign-in failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -107,6 +122,15 @@ export default function SignupPage() {
             )}
           </button>
         </form>
+        <div className="my-4 text-center text-sm text-gray-400">or</div>
+
+      <button
+        onClick={handleGoogleSignIn}
+        disabled={loading}
+        className="border rounded px-3 py-2 w-full disabled:opacity-50"
+      >
+        Continue with Google
+      </button>
       </div>
     </main>
   );

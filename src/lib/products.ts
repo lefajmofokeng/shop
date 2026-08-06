@@ -60,7 +60,7 @@ export async function addProduct(
   product: {
     name: string;
     brand: string;
-    category: "phone" | "accessory";
+    category: "phone" | "accessory" | "electronics" | "laptop" | "furniture" | "home" | "beauty" | "other";
     description: string;
     basePrice: number;
     inStock: boolean;
@@ -81,7 +81,7 @@ export async function updateProduct(
   updates: Partial<{
     name: string;
     brand: string;
-    category: "phone" | "accessory";
+    category: "phone" | "accessory" | "electronics" | "laptop" | "furniture" | "home" | "beauty" | "other";
     description: string;
     basePrice: number;
     inStock: boolean;
