@@ -60,3 +60,16 @@ export interface Order {
   createdAt: number;
   paymentRef?: string; // PayFast's payment ID, once paid
 }
+
+export interface AdApplication {
+  id: string;
+  businessName: string;
+  contactEmail: string;
+  contactName: string;
+  description: string;
+  mediaType: "image" | "video";
+  mediaUrl: string;
+  linkUrl: string;
+  status: "pending" | "approved" | "rejected" | "active";
+  createdAt: number;
+}
