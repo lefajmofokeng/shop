@@ -47,13 +47,9 @@ export default function Header() {
         {/* Left Navigation */}
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2">
-            <span
-              className={`h-2.5 w-2.5 rounded-full transition-colors ${
-                isScrolled ? "bg-blue-600" : "bg-blue-400"
-              }`}
-            />
+            
             <span className="text-lg font-black tracking-tighter">
-              Cronos Shop
+              WooHoo!
             </span>
           </Link>
 

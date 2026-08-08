@@ -153,29 +153,9 @@ export default async function Home() {
       </section>
 
       {/* Ads Section */}
-      <section className="max-w-[1200px] mx-auto px-4 sm:px-6 pb-24">
-        <div className="bg-gradient-to-br from-gray-950 via-gray-900 to-black rounded-3xl p-8 md:p-12 shadow-2xl border border-gray-800 text-white overflow-hidden relative">
-          <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <span className="text-xs font-extrabold uppercase tracking-widest text-blue-400 block mb-2">
-                Featured Marketplace Ads
-              </span>
-              <h2 className="text-3xl md:text-4xl font-black tracking-tight">
-                Advertise your business
-              </h2>
-            </div>
-            <p className="text-xs text-gray-400 max-w-xs">
-              Put your brand in front of shoppers actively browsing Cronos Shop every day.
-            </p>
-          </div>
-
-          <div className="relative z-10 rounded-2xl bg-gray-900/80 border border-gray-800 p-2 backdrop-blur-sm">
-            <AdCarousel ads={ads} />
-          </div>
-        </div>
-      </section>
+      <div className="w-full px-2 sm:px-4 mb-20">
+        <AdCarousel ads={ads} />
+      </div>
     </main>
   );
 }
