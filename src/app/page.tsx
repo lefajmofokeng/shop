@@ -153,9 +153,49 @@ export default async function Home() {
       </section>
 
       {/* Ads Section */}
-      <div className="w-full px-2 sm:px-4 mb-20">
+      <div className="w-full px-2 sm:px-4 mb-24">
         <AdCarousel ads={ads} />
       </div>
+{/* Customer Stories Section */}
+      <section className="max-w-[1200px] mx-auto px-4 sm:px-6 pb-24">
+        {/* Left-aligned Title */}
+        <div className="mb-10 text-left">
+          <span className="text-xs font-extrabold uppercase tracking-widest text-blue-600 block mb-2">
+            Real Impact
+          </span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-gray-900 tracking-tight">
+            Customer Stories
+          </h2>
+        </div>
+
+        {/* 60% / 40% Split Outer Container */}
+        <div className="bg-gray-50 border border-gray-200/80 rounded-[28px] overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[440px]">
+          {/* Left Side (~60% width): Quote, Name, Occupation with padding */}
+          <div className="lg:col-span-7 flex flex-col justify-between space-y-8 p-8 sm:p-12">
+            <div className="space-y-4">
+              <span className="text-5xl text-blue-600 font-serif leading-none block">“</span>
+              <p className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 leading-snug tracking-tight">
+                Setting up our storefront on Cronos Shop doubled our monthly accessory sales within 30 days. It eliminated all technical hassle so we could focus purely on fulfilling orders.
+              </p>
+            </div>
+
+            <div className="pt-4 border-t border-gray-200/80">
+              <h3 className="text-lg font-black text-gray-900">Sibusiso Nkosi</h3>
+              <p className="text-sm font-semibold text-gray-500">Founder & CEO, TechGear SA</p>
+            </div>
+          </div>
+
+          {/* Right Side (~40% width): Image spanning 100% height and touching container top/right/bottom edges */}
+          <div className="lg:col-span-5 relative w-full min-h-[320px] lg:min-h-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=1000"
+              alt="Customer Story - Sibusiso Nkosi"
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

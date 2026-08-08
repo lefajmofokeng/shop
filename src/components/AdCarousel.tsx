@@ -33,7 +33,7 @@ export default function AdCarousel({ ads }: { ads: AdApplication[] }) {
 
   return (
     <div className="w-full">
-      {/* 100% Width Container matching Hero sizing */}
+      {/* Main Hero-Sized Carousel Container */}
       <section className="relative w-full overflow-hidden rounded-[28px] bg-gray-950 text-white min-h-[820px] flex items-center shadow-2xl">
         {Array.from({ length: totalSlides }).map((_, i) => {
           const isActive = i === index;
@@ -41,7 +41,9 @@ export default function AdCarousel({ ads }: { ads: AdApplication[] }) {
             <div
               key={i}
               className={`absolute inset-0 w-full h-full transition-opacity duration-700 ease-in-out flex items-center ${
-                isActive ? "opacity-100 z-10 pointer-events-auto" : "opacity-0 z-0 pointer-events-none"
+                isActive
+                  ? "opacity-100 z-10 pointer-events-auto"
+                  : "opacity-0 z-0 pointer-events-none"
               }`}
             >
               {i === 0 ? (
@@ -115,51 +117,55 @@ export default function AdCarousel({ ads }: { ads: AdApplication[] }) {
         })}
       </section>
 
-      {/* Progress Bar & Navigation Controls Outside Beneath Container */}
-      <div className="w-full max-w-[1200px] mx-auto px-4 mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4 flex-1 max-w-md">
-          <span className="text-xs font-bold text-gray-400 tracking-widest uppercase shrink-0">
+      {/* Centered Controls Bar (Numbering, Progress Bar, Pause, Navigation) */}
+      <div className="w-full flex justify-center mt-6">
+        <div className="inline-flex items-center gap-6 bg-white border border-gray-200/90 rounded-full px-6 py-3 shadow-md">
+          {/* Slide Numbering */}
+          <span className="text-xs font-bold text-gray-500 tracking-widest uppercase shrink-0">
             {index + 1} / {totalSlides}
           </span>
 
           {/* Progress Bar Track */}
-          <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden relative">
+          <div className="w-40 sm:w-64 bg-gray-100 h-1.5 rounded-full overflow-hidden relative">
             <div
               key={`${index}-${isPaused}`}
               className="bg-blue-600 h-full rounded-full"
               style={{
                 width: isPaused ? "100%" : "0%",
-                animation: isPaused ? "none" : `carouselProgress ${duration}ms linear forwards`,
+                animation: isPaused
+                  ? "none"
+                  : `carouselProgress ${duration}ms linear forwards`,
               }}
             />
           </div>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={togglePause}
-            aria-label={isPaused ? "Resume Autoplay" : "Pause Autoplay"}
-            className="w-11 h-11 rounded-full border border-gray-200 bg-white text-gray-900 hover:bg-gray-100 flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer text-xs font-bold"
-          >
-            {isPaused ? "▶" : "❚❚"}
-          </button>
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label="Previous Slide"
-            className="w-11 h-11 rounded-full border border-gray-200 bg-white text-gray-900 hover:bg-gray-100 flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label="Next Slide"
-            className="w-11 h-11 rounded-full border border-gray-200 bg-white text-gray-900 hover:bg-gray-100 flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer"
-          >
-            →
-          </button>
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={togglePause}
+              aria-label={isPaused ? "Resume Autoplay" : "Pause Autoplay"}
+              className="w-8 h-8 rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer text-xs font-bold"
+            >
+              {isPaused ? "▶" : "❚❚"}
+            </button>
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Previous Slide"
+              className="w-8 h-8 rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer text-xs font-bold"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next Slide"
+              className="w-8 h-8 rounded-full border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-900 flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer text-xs font-bold"
+            >
+              →
+            </button>
+          </div>
         </div>
 
         <style jsx>{`
